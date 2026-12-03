@@ -255,7 +255,7 @@
     }
     const logoEnabled = $("qrLogoEnabled")?.checked === true;
     const settingsKey = logoEnabled
-      ? JSON.stringify({ enabled: true, size: Number($("qrLogoSize")?.value || 20), whiteBg: $("qrLogoWhiteBg")?.checked !== false, hasImage: Boolean(qrLogoImage) })
+      ? JSON.stringify({ enabled: true, size: Number($("qrLogoSize")?.value || 20), whiteBg: $("qrLogoWhiteBg")?.checked !== false, borderWidth: Number($("qrLogoBorderWidth")?.value || 0), hasImage: Boolean(qrLogoImage) })
       : "logo-disabled";
     if (payload === lastRenderedPayload && settingsKey === lastQrSettingsKey && generatedCanvas) return;
     setQrStatus("Generating preview…");
@@ -299,7 +299,8 @@
         const logoPercent = Math.min(25, Math.max(10, Number($("qrLogoSize")?.value || 20)));
         const logoSize = Math.round(outputSize * logoPercent / 100);
         const whiteBg = $("qrLogoWhiteBg")?.checked !== false;
-        const pad = whiteBg ? Math.max(8, Math.round(logoSize * 0.16)) : 0;
+        const borderWidth = Math.min(20, Math.max(0, Number($("qrLogoBorderWidth")?.value || 0)));
+        const pad = whiteBg ? Math.round(borderWidth * outputSize / 560) : 0;
         const boxSize = logoSize + pad * 2;
         const left = Math.round((outputSize - boxSize) / 2);
         const top = left;
@@ -473,7 +474,13 @@
       scheduleQrPreview(120);
     });
     $("qrLogoWhiteBg")?.addEventListener("change", () => {
+      $("qrLogoBorderWidthWrap")?.classList.toggle("hidden", !$("qrLogoWhiteBg")?.checked);
       lastRenderedPayload = ""; lastQrSettingsKey = ""; scheduleQrPreview(0);
+    });
+    $("qrLogoBorderWidth")?.addEventListener("input", event => {
+      $("qrLogoBorderWidthValue").textContent = event.target.value + " px";
+      lastRenderedPayload = ""; lastQrSettingsKey = "";
+      scheduleQrPreview(120);
     });
     $("downloadQrBtn")?.addEventListener("click", () => {
       if (generatedCanvas) generatedCanvas.toBlob(blob => blob && downloadBlob(blob, generatorMode === "qr" ? "qr-code.png" : "barcode.png"));

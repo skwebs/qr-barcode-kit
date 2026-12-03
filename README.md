@@ -17,7 +17,7 @@
 ## Optional QR logo
 - Logo display is off by default and does not change the existing QR output when disabled.
 - Users can upload a PNG, JPG, WebP or SVG logo (maximum 2 MB), preview it, and remove it.
-- Logo size is adjustable from 10% to 25%; a white backing/padding option is enabled by default.
+- Logo size is adjustable from 10% to 25%. The optional white backing can be enabled or disabled, and its border/padding width is adjustable from 0 to 20 px (4 px by default).
 - When a logo is enabled, QR error correction is raised to level H. The logo is composited into the generated canvas, so it is included in PNG downloads and shares.
 - The logo is held in memory only and is not uploaded or persisted.
 - A logo can still reduce scan reliability. Test each exported QR code with multiple readers before distribution.
