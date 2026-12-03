@@ -1041,9 +1041,13 @@
             <label for="qrLogoSize" style="display:flex;justify-content:space-between;font-size:12px;margin:0 0 6px">Logo size <output id="qrLogoSizeValue">20%</output></label>
             <input id="qrLogoSize" type="range" min="10" max="25" step="5" value="20" style="width:100%;accent-color:var(--accent)">
             <label for="qrLogoWhiteBg" style="display:flex;align-items:center;gap:9px;font-size:12px;margin-top:12px">
-              <input id="qrLogoWhiteBg" type="checkbox" checked style="accent-color:var(--accent)"> White background and padding behind logo
+              <input id="qrLogoWhiteBg" type="checkbox" checked style="accent-color:var(--accent)"> White background behind logo
             </label>
-            <p class="dialog-subtitle" style="margin:8px 0 0">A logo can affect scan reliability. Test the downloaded QR code before using it.</p>
+            <div id="qrLogoBorderWidthWrap" style="margin-top:12px">
+              <label for="qrLogoBorderWidth" style="display:flex;justify-content:space-between;font-size:12px;margin:0 0 6px">White border width <output id="qrLogoBorderWidthValue">4 px</output></label>
+              <input id="qrLogoBorderWidth" type="range" min="0" max="20" step="1" value="4" style="width:100%;accent-color:var(--accent)">
+            </div>
+            <p class="dialog-subtitle" style="margin:8px 0 0">Border width applies when the white background is enabled. A logo can affect scan reliability; test the downloaded QR code before using it.</p>
           </div>
         </div>
       </section>
