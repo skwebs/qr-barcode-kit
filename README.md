@@ -14,6 +14,14 @@
 - Download PNG and Share are enabled only after a successful preview.
 - QR generator loading tries multiple CDN sources and reports an actionable status if unavailable.
 
+## Optional QR logo
+- Logo display is off by default and does not change the existing QR output when disabled.
+- Users can upload a PNG, JPG, WebP or SVG logo (maximum 2 MB), preview it, and remove it.
+- Logo size is adjustable from 10% to 25%; a white backing/padding option is enabled by default.
+- When a logo is enabled, QR error correction is raised to level H. The logo is composited into the generated canvas, so it is included in PNG downloads and shares.
+- The logo is held in memory only and is not uploaded or persisted.
+- A logo can still reduce scan reliability. Test each exported QR code with multiple readers before distribution.
+
 ## Preserved scanner features
 - Camera scan starts automatically when the Scanner view initializes; camera switching, torch control, scan boundary overlay, and image-gallery scanning remain available.
 - Native `BarcodeDetector` is used as a fast path where the browser supports it. The existing `html5-qrcode` scanner remains active as a fallback. Native detection checks more frequently, and the existing duplicate guard prevents double-opening the same scan result.

@@ -1024,6 +1024,29 @@
       </div>
       <label for="qrPayload" style="display:block;font-size:12px;margin:12px 0 6px">Text or URL</label>
       <textarea id="qrPayload" rows="3" placeholder="Enter text or https://example.com" style="width:100%;padding:12px;border-radius:12px;background:#10131a;color:white;border:1px solid var(--border);resize:vertical"></textarea>
+      <section id="qrLogoControls" aria-label="Optional QR logo" style="margin-top:14px;padding:12px;border:1px solid var(--border);border-radius:14px;background:#151922">
+        <label for="qrLogoFile" style="display:block;font-size:12px;margin-bottom:6px">Optional logo image (PNG, JPG, WebP, SVG)</label>
+        <input id="qrLogoFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" style="display:block;width:100%;font-size:12px;color:inherit">
+        <div id="qrLogoPreviewWrap" class="hidden" style="display:flex;align-items:center;gap:10px;margin-top:10px">
+          <img id="qrLogoPreview" alt="Uploaded logo preview" style="width:54px;height:54px;object-fit:contain;background:white;border-radius:8px;padding:4px">
+          <span id="qrLogoName" class="dialog-subtitle" style="flex:1;min-width:0;overflow-wrap:anywhere"></span>
+          <button type="button" id="removeQrLogoBtn" class="btn-outline" style="padding:8px 10px">Remove</button>
+        </div>
+        <div id="qrLogoToggleWrap" class="hidden" style="margin-top:12px">
+          <label for="qrLogoEnabled" style="display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;font-weight:600">
+            <span><i class="fa-solid fa-image" style="margin-right:7px"></i>Show uploaded logo in QR code</span>
+            <input id="qrLogoEnabled" type="checkbox" checked style="width:18px;height:18px;accent-color:var(--accent)">
+          </label>
+          <div id="qrLogoOptions" style="margin-top:12px">
+            <label for="qrLogoSize" style="display:flex;justify-content:space-between;font-size:12px;margin:0 0 6px">Logo size <output id="qrLogoSizeValue">20%</output></label>
+            <input id="qrLogoSize" type="range" min="10" max="25" step="5" value="20" style="width:100%;accent-color:var(--accent)">
+            <label for="qrLogoWhiteBg" style="display:flex;align-items:center;gap:9px;font-size:12px;margin-top:12px">
+              <input id="qrLogoWhiteBg" type="checkbox" checked style="accent-color:var(--accent)"> White background and padding behind logo
+            </label>
+            <p class="dialog-subtitle" style="margin:8px 0 0">A logo can affect scan reliability. Test the downloaded QR code before using it.</p>
+          </div>
+        </div>
+      </section>
       <p id="qrStatus" class="dialog-subtitle" role="status" aria-live="polite" style="margin:8px 0 0">Waiting for text…</p>
       <div class="dialog-actions">
         <button class="btn-muted" id="downloadQrBtn" disabled>Download PNG</button>

@@ -7,6 +7,8 @@
   let lastScannedText = "";
   let lastScannedAt = 0;
   let generatedCanvas = null;
+  let qrLogoImage = null;
+  let qrLogoObjectUrl = null;
 
   try { settings = { ...settings, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}") }; } catch (_) {}
 
@@ -205,6 +207,7 @@
   let qrDebounceTimer = null;
   let qrRenderVersion = 0;
   let lastRenderedPayload = "";
+  let lastQrSettingsKey = "";
 
   function setQrStatus(message, isError = false) {
     const status = $("qrStatus");
@@ -223,6 +226,7 @@
     target.append(placeholder);
     generatedCanvas = null;
     lastRenderedPayload = "";
+    lastQrSettingsKey = "";
     $("downloadQrBtn").disabled = true;
     $("shareQrBtn").disabled = true;
   }
@@ -249,15 +253,20 @@
       setQrStatus("Waiting for text…");
       return;
     }
-    if (payload === lastRenderedPayload && generatedCanvas) return;
-
+    const logoEnabled = $("qrLogoEnabled")?.checked === true;
+    const settingsKey = logoEnabled
+      ? JSON.stringify({ enabled: true, size: Number($("qrLogoSize")?.value || 20), whiteBg: $("qrLogoWhiteBg")?.checked !== false, hasImage: Boolean(qrLogoImage) })
+      : "logo-disabled";
+    if (payload === lastRenderedPayload && settingsKey === lastQrSettingsKey && generatedCanvas) return;
     setQrStatus("Generating preview…");
     try {
       const qrcode = await loadQrLibrary();
       // Ignore outdated requests when the user types again while the library loads.
       if (version !== qrRenderVersion || payload !== currentPayload()) return;
 
-      const qr = qrcode(0, "M");
+      // High error correction is used when a centre logo is enabled.
+      // Keep the original M level when no logo is selected.
+      const qr = qrcode(0, logoEnabled ? "H" : "M");
       qr.addData(payload);
       qr.make();
 
@@ -286,6 +295,34 @@
           }
         }
       }
+      if (logoEnabled && qrLogoImage) {
+        const logoPercent = Math.min(25, Math.max(10, Number($("qrLogoSize")?.value || 20)));
+        const logoSize = Math.round(outputSize * logoPercent / 100);
+        const whiteBg = $("qrLogoWhiteBg")?.checked !== false;
+        const pad = whiteBg ? Math.max(8, Math.round(logoSize * 0.16)) : 0;
+        const boxSize = logoSize + pad * 2;
+        const left = Math.round((outputSize - boxSize) / 2);
+        const top = left;
+        if (whiteBg) {
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          const radius = Math.max(5, Math.round(boxSize * 0.12));
+          if (typeof ctx.roundRect === "function") {
+            ctx.roundRect(left, top, boxSize, boxSize, radius);
+          } else {
+            ctx.rect(left, top, boxSize, boxSize);
+          }
+          ctx.fill();
+        }
+        const logoLeft = Math.round((outputSize - logoSize) / 2);
+        const logoTop = logoLeft;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(logoLeft, logoTop, logoSize, logoSize);
+        ctx.clip();
+        ctx.drawImage(qrLogoImage, logoLeft, logoTop, logoSize, logoSize);
+        ctx.restore();
+      }
       if (version !== qrRenderVersion || payload !== currentPayload()) return;
       canvas.style.display = "block";
       canvas.style.width = "min(280px, 100%)";
@@ -294,6 +331,7 @@
       target.replaceChildren(canvas);
       generatedCanvas = canvas;
       lastRenderedPayload = payload;
+      lastQrSettingsKey = settingsKey;
       $("downloadQrBtn").disabled = false;
       $("shareQrBtn").disabled = false;
       setQrStatus("QR preview updated.");
@@ -348,8 +386,67 @@
     $("barcodeFormatLabel").style.display = isQr ? "none" : "block";
     $("barcodeFormat").style.display = isQr ? "none" : "block";
     $("createTitle").textContent = isQr ? "Create QR code" : "Create barcode";
-    lastRenderedPayload = ""; generatedCanvas = null;
+    $("qrLogoControls")?.classList.toggle("hidden", !isQr);
+    lastRenderedPayload = ""; lastQrSettingsKey = ""; generatedCanvas = null;
     scheduleQrPreview(0);
+  }
+
+  function clearQrLogo() {
+    qrLogoImage = null;
+    if (qrLogoObjectUrl) URL.revokeObjectURL(qrLogoObjectUrl);
+    qrLogoObjectUrl = null;
+    const file = $("qrLogoFile");
+    if (file) file.value = "";
+    $("qrLogoPreview")?.removeAttribute("src");
+    $("qrLogoPreviewWrap")?.classList.add("hidden");
+    $("qrLogoToggleWrap")?.classList.add("hidden");
+    $("qrLogoEnabled").checked = false;
+    $("qrLogoOptions")?.classList.add("hidden");
+    $("qrLogoName").textContent = "";
+    lastRenderedPayload = "";
+    lastQrSettingsKey = "";
+    scheduleQrPreview(0);
+  }
+
+  async function loadQrLogo(file) {
+    if (!file) return;
+    const allowed = ["image/png", "image/jpeg", "image/webp", "image/svg+xml"];
+    if (!allowed.includes(file.type)) {
+      window.toast?.("Choose a PNG, JPG, WebP or SVG image.");
+      $("qrLogoFile").value = "";
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      window.toast?.("Logo image must be 2 MB or smaller.");
+      $("qrLogoFile").value = "";
+      return;
+    }
+    try {
+      const url = URL.createObjectURL(file);
+      const image = new Image();
+      await new Promise((resolve, reject) => {
+        image.onload = resolve;
+        image.onerror = () => reject(new Error("The selected image could not be loaded."));
+        image.src = url;
+      });
+      if (!image.naturalWidth || !image.naturalHeight) throw new Error("The selected image is empty or invalid.");
+      if (image.naturalWidth > 6000 || image.naturalHeight > 6000) throw new Error("Logo dimensions must not exceed 6000 × 6000 pixels.");
+      if (qrLogoObjectUrl) URL.revokeObjectURL(qrLogoObjectUrl);
+      qrLogoObjectUrl = url;
+      qrLogoImage = image;
+      $("qrLogoPreview").src = url;
+      $("qrLogoName").textContent = file.name;
+      $("qrLogoPreviewWrap").classList.remove("hidden");
+      $("qrLogoToggleWrap").classList.remove("hidden");
+      // Applying a newly uploaded image is opt-in; users can immediately turn it off.
+      $("qrLogoEnabled").checked = true;
+      $("qrLogoOptions").classList.remove("hidden");
+      lastRenderedPayload = "";
+      lastQrSettingsKey = "";
+      scheduleQrPreview(0);
+    } catch (error) {
+      window.toast?.(error.message || "Could not load logo image.");
+    }
   }
 
   function installEnhancements() {
@@ -363,6 +460,21 @@
     $("closeCreateBtn")?.addEventListener("click", closeCreator);
     $("closeCreateFooterBtn")?.addEventListener("click", closeCreator);
     $("qrPayload")?.addEventListener("input", () => scheduleQrPreview(300));
+    $("qrLogoEnabled")?.addEventListener("change", () => {
+      $("qrLogoOptions")?.classList.toggle("hidden", !$("qrLogoEnabled").checked);
+      lastRenderedPayload = ""; lastQrSettingsKey = "";
+      scheduleQrPreview(0);
+    });
+    $("qrLogoFile")?.addEventListener("change", event => loadQrLogo(event.target.files?.[0]));
+    $("removeQrLogoBtn")?.addEventListener("click", clearQrLogo);
+    $("qrLogoSize")?.addEventListener("input", event => {
+      $("qrLogoSizeValue").textContent = event.target.value + "%";
+      lastRenderedPayload = ""; lastQrSettingsKey = "";
+      scheduleQrPreview(120);
+    });
+    $("qrLogoWhiteBg")?.addEventListener("change", () => {
+      lastRenderedPayload = ""; lastQrSettingsKey = ""; scheduleQrPreview(0);
+    });
     $("downloadQrBtn")?.addEventListener("click", () => {
       if (generatedCanvas) generatedCanvas.toBlob(blob => blob && downloadBlob(blob, generatorMode === "qr" ? "qr-code.png" : "barcode.png"));
     });
