@@ -1313,6 +1313,10 @@
 
     state.scanner = new Html5Qrcode("reader", {
       formatsToSupport: [...new Set(formats)],
+      // Phone Link virtual-camera streams can fail with the browser-native
+      // BarcodeDetector. Force html5-qrcode's ZXing decoder for reliable
+      // camera scanning across physical and virtual cameras.
+      useBarCodeDetectorIfSupported: false,
       verbose: false
     });
 
