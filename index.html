@@ -14,6 +14,7 @@
   <title>QR Barcode Kit</title>
 
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://unpkg.com/@zxing/browser@0.2.1"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/lib/browser.min.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
@@ -1095,6 +1096,9 @@
 
   const state = {
     scanner: null,
+    zxingReader: null,
+    zxingControls: null,
+    zxingStarting: false,
     running: false,
     starting: false,
     stopping: false,
@@ -1258,6 +1262,7 @@
     if (!text?.trim() || state.detected) return;
 
     state.detected = true;
+    stopZxingFallback();
     state.currentResult = { text, type: classify(text), source };
     if (source === "Camera") playScanSound();
 
@@ -1336,6 +1341,44 @@
 
   function onDecoded(text) {
     if (!state.detected) showResult(text, "Camera");
+  }
+
+  // Independent ZXing fallback reads the existing camera video element.
+  // It does not request a second camera stream, so Phone Link's virtual camera
+  // remains the single active input.
+  async function startZxingFallback() {
+    if (state.zxingControls || state.zxingStarting || !window.ZXingBrowser?.BrowserMultiFormatReader) return;
+    const video = document.querySelector("#reader video");
+    if (!video || !state.running) return;
+
+    state.zxingStarting = true;
+    try {
+      const reader = new ZXingBrowser.BrowserMultiFormatReader();
+      state.zxingReader = reader;
+      const controls = await reader.decodeFromVideoElement(video, result => {
+        if (state.detected || !state.running || !result) return;
+        const text = result.getText?.();
+        if (typeof text === "string" && text.trim()) onDecoded(text);
+      });
+
+      if (!state.running || state.detected) {
+        controls?.stop();
+      } else {
+        state.zxingControls = controls;
+      }
+    } catch (error) {
+      // Fallback failure must never stop the primary html5-qrcode scanner.
+      console.warn("ZXing camera fallback unavailable:", error);
+    } finally {
+      state.zxingStarting = false;
+    }
+  }
+
+  function stopZxingFallback() {
+    try { state.zxingControls?.stop(); } catch (_) {}
+    state.zxingControls = null;
+    try { state.zxingReader?.reset(); } catch (_) {}
+    state.zxingReader = null;
   }
 
   function clearCodeBoundary() {
@@ -1485,6 +1528,7 @@
       // ready video element before showing the scan frame/animation.
       await waitForActiveVideo();
       initCameraZoom();
+      startZxingFallback();
       hidePermission();
       showScanOverlay();
       setStatus("Camera active · Ready to scan", "live");
@@ -1522,6 +1566,7 @@
   }
 
   async function stopCamera() {
+    stopZxingFallback();
     stopBoundaryDetection();
     hideScanOverlay();
     if (!state.scanner || !state.running || state.stopping) return;
