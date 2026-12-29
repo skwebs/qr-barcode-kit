@@ -778,8 +778,21 @@
       box-shadow: 0 10px 35px #0005;
     }
 
+    .generator-section { margin-top: 16px; }
+    .generator-section-label {
+      display: flex; align-items: center; gap: 9px;
+      margin: 0 0 8px; color: var(--text); font-size: 13px; font-weight: 700;
+    }
+    .generator-step {
+      width: 22px; height: 22px; flex: 0 0 22px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border-radius: 50%; background: var(--accent); color: #17210d;
+      font-size: 11px; font-weight: 800;
+    }
+    .generator-section-hint { margin-left: auto; color: var(--muted); font-size: 11px; font-weight: 400; }
+    #qrPayload { min-height: 82px; }
     .qr-preview {
-      width: 100%; min-height: 230px; margin: 16px 0 18px; padding: 18px;
+      width: 100%; min-height: 230px; margin: 0 0 4px; padding: 18px;
       display: flex; align-items: center; justify-content: center; overflow: hidden;
       background: #fff; border-radius: 16px; color: #242832;
     }
@@ -1020,13 +1033,19 @@
       <select id="barcodeFormat" style="display:none;width:100%;padding:12px;border-radius:12px;background:#10131a;color:white;border:1px solid var(--border);margin-bottom:10px">
         <option value="CODE128">Code 128 (general text)</option><option value="EAN13">EAN-13 (12 or 13 digits)</option><option value="EAN8">EAN-8 (7 or 8 digits)</option><option value="UPC">UPC-A (11 or 12 digits)</option><option value="CODE39">Code 39</option><option value="ITF14">ITF-14 (14 digits)</option>
       </select>
-      <div id="qrGenerated" class="qr-preview" aria-live="polite">
-        <div class="qr-placeholder">Enter text below to create a QR code</div>
+      <div class="generator-section">
+        <label class="generator-section-label" for="qrPayload"><span class="generator-step">1</span> Enter text or URL</label>
+        <textarea id="qrPayload" rows="3" placeholder="Type or paste text, a URL, or barcode data…" style="width:100%;padding:12px;border-radius:12px;background:#10131a;color:white;border:1px solid var(--border);resize:vertical"></textarea>
       </div>
-      <label for="qrPayload" style="display:block;font-size:12px;margin:12px 0 6px">Text or URL</label>
-      <textarea id="qrPayload" rows="3" placeholder="Enter text or https://example.com" style="width:100%;padding:12px;border-radius:12px;background:#10131a;color:white;border:1px solid var(--border);resize:vertical"></textarea>
+      <div class="generator-section">
+        <div class="generator-section-label"><span class="generator-step">2</span> Preview <span class="generator-section-hint">Updates as you type</span></div>
+        <div id="qrGenerated" class="qr-preview" aria-live="polite">
+          <div class="qr-placeholder"><i class="fa-solid fa-qrcode" style="display:block;font-size:30px;margin-bottom:10px;opacity:.45"></i>Your generated code will appear here</div>
+        </div>
+      </div>
       <section id="qrLogoControls" aria-label="Optional QR logo" style="margin-top:14px;padding:12px;border:1px solid var(--border);border-radius:14px;background:#151922">
-        <label for="qrLogoFile" style="display:block;font-size:12px;margin-bottom:6px">Optional logo image (PNG, JPG, WebP, SVG)</label>
+        <div class="generator-section-label" style="margin-bottom:10px"><span class="generator-step">3</span> Optional logo</div>
+        <label for="qrLogoFile" style="display:block;font-size:12px;margin-bottom:6px">Choose an image (PNG, JPG, WebP, SVG)</label>
         <input id="qrLogoFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" style="display:block;width:100%;font-size:12px;color:inherit">
         <div id="qrLogoPreviewWrap" class="hidden" style="display:flex;align-items:center;gap:10px;margin-top:10px">
           <img id="qrLogoPreview" alt="Uploaded logo preview" style="width:54px;height:54px;object-fit:contain;background:white;border-radius:8px;padding:4px">
