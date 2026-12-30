@@ -222,7 +222,11 @@
     target.replaceChildren();
     const placeholder = document.createElement("div");
     placeholder.className = "qr-placeholder";
-    placeholder.textContent = message;
+    const icon = document.createElement("i");
+    icon.className = generatorMode === "barcode" ? "fa-solid fa-barcode" : "fa-solid fa-qrcode";
+    icon.setAttribute("aria-hidden", "true");
+    icon.style.cssText = "display:block;font-size:34px;margin-bottom:10px;opacity:.45";
+    placeholder.append(icon, document.createTextNode(message));
     target.append(placeholder);
     generatedCanvas = null;
     lastRenderedPayload = "";
@@ -236,7 +240,7 @@
     const payload = currentPayload();
     if (!payload) {
       ++qrRenderVersion;
-      showQrPlaceholder("Enter text below to create a QR code");
+      showQrPlaceholder(generatorMode === "barcode" ? "Enter text below to create a barcode" : "Enter text below to create a QR code");
       setQrStatus("Waiting for text…");
       return;
     }
